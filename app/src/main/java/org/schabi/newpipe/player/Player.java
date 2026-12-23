@@ -55,6 +55,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
+import android.os.SystemClock;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -80,6 +81,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -121,6 +123,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -194,6 +197,16 @@ public final class Player implements PlaybackListener, Listener {
 
     @Nullable
     private MediaSourceManager playQueueManager;
+
+    // Merak: limits for the automatic retry after a YouTube HTTP 403 (see onPlayerError).
+    /** Retries for one video before the player falls back to its usual error handling. */
+    private static final int FORBIDDEN_RETRY_LIMIT = 5;
+    /** A 403 sooner than this after a retry means fresh addresses fail too: stop retrying. */
+    private static final long FORBIDDEN_RETRY_MIN_GAP_MS = 20_000;
+    @Nullable
+    private String forbiddenRetryUrl;
+    private int forbiddenRetryCount;
+    private long forbiddenRetryLastMs;
 
     @Nullable
     private PlayQueueItem currentItem;
@@ -1554,6 +1567,14 @@ public final class Player implements PlaybackListener, Listener {
         saveStreamProgressState();
         boolean isCatchableException = false;
 
+        // Merak: try fresh YouTube addresses before treating a 403 as a source error.
+        if (error.errorCode == ERROR_CODE_IO_BAD_HTTP_STATUS && retryAfterYoutubeForbidden(error)) {
+            if (fragmentListener != null) {
+                fragmentListener.onPlayerError(error, true);
+            }
+            return;
+        }
+
         switch (error.errorCode) {
             case ERROR_CODE_BEHIND_LIVE_WINDOW:
                 isCatchableException = true;
@@ -1600,6 +1621,63 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    /**
+     * Merak: YouTube can reject a video's streaming addresses with HTTP 403 partway through
+     * playback (NewPipe issue #13824). A new player request returns fresh addresses that often
+     * play again, which is why closing and reopening the app helps. This drops the cached
+     * stream info for the current video, reloads it, and resumes at the same position.
+     * The limits stop a loop when the fresh addresses fail as well.
+     *
+     * @param error the player error, already known to carry a bad HTTP status code
+     * @return whether a retry started; if false, the usual error handling applies
+     */
+    private boolean retryAfterYoutubeForbidden(@NonNull final PlaybackException error) {
+        if (!isHttpForbidden(error) || exoPlayerIsNull() || playQueue == null) {
+            return false;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+            return false;
+        }
+
+        final long now = SystemClock.elapsedRealtime();
+        if (item.getUrl().equals(forbiddenRetryUrl)) {
+            if (forbiddenRetryCount >= FORBIDDEN_RETRY_LIMIT
+                    || now - forbiddenRetryLastMs < FORBIDDEN_RETRY_MIN_GAP_MS) {
+                return false;
+            }
+        } else {
+            forbiddenRetryUrl = item.getUrl();
+            forbiddenRetryCount = 0;
+        }
+        forbiddenRetryCount++;
+        forbiddenRetryLastMs = now;
+        Log.w(TAG, "YouTube answered HTTP 403; reloading fresh stream addresses (retry "
+                + forbiddenRetryCount + " of " + FORBIDDEN_RETRY_LIMIT + ")");
+
+        // The cached StreamInfo holds the rejected addresses; without it the reload makes
+        // a new player request.
+        InfoCache.getInstance().removeInfo(item.getServiceId(), item.getUrl(),
+                InfoCache.Type.STREAM);
+        setRecovery();
+        reloadPlayQueueManager();
+        // Show the loading state while the fresh addresses load.
+        onBuffering();
+        return true;
+    }
+
+    private static boolean isHttpForbidden(@NonNull final Throwable error) {
+        Throwable cause = error;
+        // A short walk: the HTTP exception sits one or two levels below the player error.
+        for (int depth = 0; cause != null && depth < 5; depth++) {
+            if (cause instanceof HttpDataSource.InvalidResponseCodeException) {
+                return ((HttpDataSource.InvalidResponseCodeException) cause).responseCode == 403;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {

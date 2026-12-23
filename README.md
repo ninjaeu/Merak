@@ -47,6 +47,6 @@ Merak exists because of NewPipe. Since 2015, TeamNewPipe's volunteers have built
 ## License, Credits, and Attribution
 
 - **License:** Merak is free software under the [GNU General Public License v3.0](LICENSE) or later. The full source is in this repository, and every change is dated in [the changelog](MERAK.md#changelog).
-- **Based on NewPipe:** Merak is derived from [NewPipe](https://github.com/TeamNewPipe/NewPipe) by TeamNewPipe and its volunteer contributors (© TeamNewPipe and contributors, GPL v3). **Base:** NewPipe 0.29.1.
+- **Based on NewPipe:** Merak is derived from [NewPipe](https://github.com/TeamNewPipe/NewPipe) by TeamNewPipe and its volunteer contributors (© TeamNewPipe and contributors, GPL v3). **Base:** NewPipe 0.29.3.
 - **Merak's additions:** the search feature, the name, and the drum icon, © 2026 ninjaeu, GPL v3.
 - **Unofficial app:** Merak is not affiliated with or endorsed by TeamNewPipe or NewPipe e.V. "NewPipe" is a registered word mark of NewPipe e.V., named here only to credit Merak's origin. Please report Merak problems in this repository's [Issues](../../issues).
