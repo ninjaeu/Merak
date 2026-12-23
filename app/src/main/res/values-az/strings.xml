@@ -172,7 +172,7 @@
     <string name="search_history_deleted">Axtarış tarixçəsi silindi</string>
     <string name="delete_search_history_alert">Bütün axtarış tarixçəsi silinsin?</string>
     <string name="clear_search_history_summary">Açar sözlər axtarışı tarixçəsin silir</string>
-    <string name="clear_search_history_title">Axtarış tarixçəsini sil</string>
+    <string name="clear_search_history_title">Axtarış tarixçəsin təmizlə</string>
     <string name="watch_history_states_deleted">Oynatma mövqeləri silindi</string>
     <string name="delete_playback_states_alert">Bütün oynatma mövqeləri silinsin?</string>
     <string name="clear_playback_states_summary">Bütün oynatma mövqelərini silir</string>
@@ -186,7 +186,7 @@
     <string name="resize_fill">Doldur</string>
     <string name="resize_fit">Uyğunlaşdır</string>
     <string name="caption_none">Titrlər Yoxdur</string>
-    <string name="delete">Sil</string>
+    <string name="delete">Silin</string>
     <string name="no_channel_subscribed_yet">Hələ ki, kanal abunəliyi yoxdur</string>
     <string name="select_a_channel">Kanal seç</string>
     <string name="channel_page_summary">Kanal səhifəsi</string>

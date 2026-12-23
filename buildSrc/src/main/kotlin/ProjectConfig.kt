@@ -8,8 +8,8 @@ const val NEWPIPE_VERSION_SDK_COMPILE_MINOR = 0
 const val NEWPIPE_VERSION_SDK_MIN = 23
 const val NEWPIPE_VERSION_SDK_TARGET = 35
 
-const val NEWPIPE_VERSION_CODE = 1015
-const val NEWPIPE_VERSION_NAME = "0.29.1"
+const val NEWPIPE_VERSION_CODE = 1017
+const val NEWPIPE_VERSION_NAME = "0.29.3"
 
 // Merak: an unofficial app based on NewPipe, with its own name and app ID as NewPipe's
 // trademark policy requires (https://newpipe-ev.de/policy/trademark/).

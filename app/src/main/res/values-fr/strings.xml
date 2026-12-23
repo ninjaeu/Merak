@@ -279,7 +279,7 @@
     <string name="playback_pitch">Ton</string>
     <string name="clear_views_history_title">Effacer l’historique des vues</string>
     <string name="clear_views_history_summary">Supprime l’historique des flux lus et des positions de reprise de lecture</string>
-    <string name="delete_view_history_alert">Voulez-vous supprimer entièrement l’historique des vues ?</string>
+    <string name="delete_view_history_alert">Supprimer tout l\'historique de mes favoris ?</string>
     <string name="watch_history_deleted">Historique des vues supprimé</string>
     <string name="clear_search_history_title">Supprimer l’historique de recherche</string>
     <string name="clear_search_history_summary">Supprime l’historique des mots-clés de recherche</string>
